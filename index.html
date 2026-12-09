@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chengdu Wild Winter</title>
-<meta name="description" content="A mobile trip app for a four-day winter nature trip from Chengdu to Jiuzhaigou's frozen waterfalls and the snowy Bipenggou valley with hot springs. It has a day-by-day schedule with hanging times and photos of each stop, a photo gallery, an elevation profile of the route, a cost table in yuan and ringgit, a bill splitter for four friends with balances and who-pays-who, a tickable packing list, apps to install and food tips. It looks like a trail guide with deep pine and glacier turquoise colours.">
+<meta name="description" content="A mobile trip app for a four-day winter nature trip from Chengdu to Jiuzhaigou's frozen waterfalls and the snowy Bipenggou valley with hot springs. It has a day-by-day schedule with hanging times and photos of each stop, a photo gallery, an elevation profile of the route, a cost table in yuan and ringgit, photo spot ideas with outfit colours for each stop, a bill splitter for four friends with balances and who-pays-who, a tickable packing list, apps to install and food tips. It looks like a trail guide with deep pine and glacier turquoise colours.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e3b34">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -104,6 +104,15 @@ figcaption a{color:var(--soft)}
 .settle{margin:0 0 14px;padding-left:20px}.settle li{margin:4px 0}
 .del{border:0;background:none;color:var(--red);font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer}
 @media(max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.shot .pf{margin:0;max-width:none}.shot .pf img{border-radius:0;aspect-ratio:16/9}.shot .pf figcaption{padding:0 14px}
+.shot .in{padding:14px 16px 16px}
+.shot h3{margin-bottom:2px}.shot .when{font-size:14px;color:var(--soft);margin:0 0 10px}
+.shot dl{margin:0;display:grid;gap:8px}.shot dt{font-size:13px;font-weight:700;color:var(--ice)}.shot dd{margin:0;font-size:15px}
+.sw{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}.sw span{display:flex;align-items:center;gap:6px;font-size:14px}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.nobg{height:8px;background:linear-gradient(90deg,#ff7457,#ffb547,#3fd0c6,#0e3b34)}
 .muted{color:var(--soft);font-size:14px}
 .hero{padding-top:calc(clamp(28px,4vw,56px) + env(safe-area-inset-top,0px))}
 nav{padding-top:env(safe-area-inset-top,0px)}
@@ -124,7 +133,7 @@ footer a{color:#7ff0e4}
   </div>
 </header>
 
-<nav><div class="scroll"><a href="#plan">Day by day</a><a href="#photos">Gallery</a><a href="#costs">Costs</a><a href="#split">Split bill</a><a href="#pack">Packing</a><a href="#apps">Apps</a><a href="#food">Halal food</a><a href="#tips">Before you fly</a><a href="#plan-b">More TikTok spots</a></div></nav>
+<nav><div class="scroll"><a href="#plan">Day by day</a><a href="#photos">Gallery</a><a href="#shots">Photo &amp; OOTD</a><a href="#costs">Costs</a><a href="#split">Split bill</a><a href="#pack">Packing</a><a href="#apps">Apps</a><a href="#food">Halal food</a><a href="#tips">Before you fly</a><a href="#plan-b">More TikTok spots</a></div></nav>
 
 <section class="band" id="plan"><div class="wrap">
   <h2>Day by day</h2>
@@ -135,6 +144,12 @@ footer a{color:#7ff0e4}
   <h2>What each place looks like</h2>
   <p class="muted" style="margin-top:0">Photos from Wikimedia Commons under free licences. Tap a credit to see the original. Most are from other seasons; in January expect snow and ice.</p>
   <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="shots"><div class="wrap">
+  <h2>Photo spots and OOTD</h2>
+  <p class="muted" style="margin-top:0">The shot to get at each stop, how to set up the phone, and what the four of you wear so the group photos look planned. Swatches show one colour per person.</p>
+  <div class="shots" id="slist2"></div>
 </div></section>
 
 <section class="band" id="costs" style="background:var(--icebg)"><div class="wrap">
@@ -292,6 +307,18 @@ const pl_=k=>fig(k,'pf');
 document.getElementById('days').innerHTML=days.map(x=>`<article class="day"><div class="dh"><div><small>${x.d}</small><h3>${x.h}</h3></div><span class="alt">${x.alt}</span></div><ol class="sched">${x.items.map(i=>`<li><span class="t">${i[0]}</span><div><b>${i[1]}</b>${i[3]?` <span class="tag${i[3]==='peak ice'?' warn':''}">${i[3]}</span>`:''}${i[2]?`<p>${i[2]}</p>`:''}${i[4]?pl_(i[4]):''}</div></li>`).join('')}</ol>${x.note?`<p class="note">${x.note}</p>`:''}</article>`).join('');
 
 const gk=['longlake','pearl','nuorilang','fiveflower','snow','station','bpvalley','bpsnow','bplake','bpmist','hotpot','alley','mosque'];document.getElementById('gal').innerHTML=gk.map(k=>fig(k,'gf')).join('');document.getElementById('xfig').outerHTML=fig('xiling','gf');document.getElementById('sfig').outerHTML=fig('siguniang','gf');
+const shots=[
+ {t:"Gu'ergou hot springs",w:"Day 1, around 17:00 while there is still light",k:"",shot:"All four in the steaming pool, backs to the camera, arms over the edge, looking out at the snowy hills. Second shot: steam rising with just your heads and beanies in frame.",cam:"Shoot from the pool edge at water level. Tap to focus on the hills, then drag exposure down a little so the steam shows. Wipe the lens; steam fogs it fast.",ootd:"Dark board shorts or swim leggings and a long-sleeve rash guard (most pools allow them), plus a knitted beanie for the photo. Robe and slides to walk to the pool.",sw:[["Zaini","#1b1b1b"],["Zharfan","#7a1f1f"],["Anas","#24405a"],["Alif","#4a5a3a"]]},
+ {t:"Bipenggou snow forest",w:"Day 2, 08:30 to 10:00 for soft morning light",k:"bpsnow",shot:"Walking shot: all four in a line on the snowy path between the tall trees, mid-stride, one looking back. Then a snowball-fight burst.",cam:"Use 0.5x ultra-wide low to the ground to make the trees tower. Burst mode (hold the shutter) for snowball shots. Bump exposure +0.3 so snow stays white, not grey.",ootd:"Each guy in a different bold puffer so you pop against white: red, mustard, cobalt and forest green. Black trousers, black boots, same black beanie for all four ties it together.",sw:[["Zaini","#d93b1f"],["Zharfan","#e0a21a"],["Anas","#2147b8"],["Alif","#1f6b3a"]]},
+ {t:"Shanghaizi and the peaks",w:"Day 2, about 09:00",k:"bplake",shot:"The poster shot: the four of you small in the bottom third, jagged snow peaks filling the rest of the frame.",cam:"Have one person walk 20 to 30 m back and use 2x or 3x zoom; zoom compresses the mountains so they look huge behind you. Turn on grid lines and put the horizon on the bottom line.",ootd:"Same bold puffers. Sunglasses on for this one: snow glare is strong and it looks sharp.",sw:[["Zaini","#d93b1f"],["Zharfan","#e0a21a"],["Anas","#2147b8"],["Alif","#1f6b3a"]]},
+ {t:"Upper Bipenggou viewpoint",w:"Day 2, 09:30 to 11:00",k:"bpmist",shot:"Solo portraits: one person standing on a rock or path edge, back to camera, facing the misty peaks. Take turns so everyone gets one for their profile picture.",cam:"Portrait orientation, person small in the frame. If mist rolls in, wait 2 minutes; peaks often clear in gaps. Keep the phone warm in a pocket between shots.",ootd:"Unzip the puffer to show a cream or grey knit underneath for a softer look in close-ups.",sw:[["Zaini","#d93b1f"],["Zharfan","#e0a21a"],["Anas","#2147b8"],["Alif","#1f6b3a"]]},
+ {t:"Long Lake, Jiuzhaigou",w:"Day 3, about 11:30",k:"longlake",shot:"The frozen lake and peaks as a wide landscape, then the four of you lined up along the railing looking out over the ice.",cam:"Shoot from the far left end of the viewing deck to get the full curve of the lake. Use panorama mode for the empty landscape, regular 1x for the group.",ootd:"Switch to neutral tones so the turquoise water is the star: black, camel, olive and charcoal coats. Avoid teal or blue jackets; they blend into the lake.",sw:[["Zaini","#1b1b1b"],["Zharfan","#b08550"],["Anas","#5d6b3c"],["Alif","#4a4a4a"]]},
+ {t:"Pearl Shoal and Nuorilang ice",w:"Day 3, 12:30 to 14:00",k:"pearl",shot:"Close shot of the blue ice curtains, then one person standing small beside the frozen falls for scale.",cam:"Tap on the ice and drag exposure down so the blue shows instead of washed-out white. Live Photo on, then use Long Exposure later for any unfrozen water to make it silky.",ootd:"Same neutral coats. Add one bright scarf or beanie each (red works best against blue ice) so you stand out when you are small in the frame.",sw:[["Zaini","#1b1b1b"],["Zharfan","#b08550"],["Anas","#5d6b3c"],["Alif","#4a4a4a"]]},
+ {t:"Five Flower Lake",w:"Day 3, about 14:30",k:"fiveflower",shot:"Top-down view of the colourful water from the upper boardwalk, then a shot of your hands holding a cup of hot drink with the lake blurred behind.",cam:"Use 1x, not ultra-wide, to keep colours sharp. A polarising clip-on lens (about RM15 online) removes glare and makes the blue far stronger.",ootd:"Neutral coats again. Gloves in matching colours look good in the hands shot.",sw:[["Zaini","#1b1b1b"],["Zharfan","#b08550"],["Anas","#5d6b3c"],["Alif","#4a4a4a"]]},
+ {t:"Chengdu Panda Base",w:"Day 4, 14:00 (pandas nap after lunch; go to the bamboo forest paths)",k:"",shot:"Fun shot: all four in matching panda beanies pulling the same face as the panda behind you. Then a candid of a panda eating bamboo.",cam:"Use 3x zoom for pandas; they are often far. Put the lens against the glass at an angle to avoid reflections. No flash.",ootd:"Black and white theme for the day: black puffers, white hoodies underneath, panda beanies from the gift shop (about ¥50).",sw:[["Zaini","#1b1b1b"],["Zharfan","#f4f4f4"],["Anas","#1b1b1b"],["Alif","#f4f4f4"]]},
+ {t:"Kuanzhai Alley and hotpot night",w:"Day 4, 18:00 onwards",k:"alley",shot:"Night street shot under the red lanterns, then the bubbling hotpot from above with chopsticks reaching in from all four sides.",cam:"Night mode on and hold still for 3 seconds. For the hotpot, stand on a chair and shoot straight down; let the steam be part of the photo.",ootd:"Clean airport-ready fit: same black puffers, dark jeans, white sneakers. You go straight to the airport after.",sw:[["Zaini","#1b1b1b"],["Zharfan","#2b2b2b"],["Anas","#1b1b1b"],["Alif","#2b2b2b"]]}
+];
+document.getElementById('slist2').innerHTML=shots.map(x=>`<article class="shot">${x.k?fig(x.k,'pf'):'<div class="nobg"></div>'}<div class="in"><h3>${x.t}</h3><p class="when">${x.w}</p><dl><dt>The shot</dt><dd>${x.shot}</dd><dt>Camera</dt><dd>${x.cam}</dd><dt>OOTD</dt><dd>${x.ootd}</dd></dl><div class="sw">${x.sw.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div></div></article>`).join('');
 const R=0.58;
 const costs=[["Airport and late-night Didi rides (shared by 4)",80],["Private 7-seater with driver, days 1 and 2 (about ¥2,400 shared by 4)",600],["Gu'ergou hot springs",160],["Bipenggou entry, shuttle and cart",220],["High-speed trains: Chengdu ⇄ Jiuzhaigou, return",282],["Shuttle bus station ⇄ Jiuzhaigou, return",100],["Jiuzhaigou entry + park bus (winter rate)",160],["Chengdu Panda Base",55],["Hotels, 4 nights in twin rooms",550],["Food, 4 days",600],["Crampons, snacks, oxygen can, local taxis",150]];
 const tot=costs.reduce((a,c)=>a+c[1],0);
