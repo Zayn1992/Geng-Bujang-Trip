@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chengdu Wild Winter</title>
+<meta name="description" content="A mobile trip app for a four-day winter nature trip from Chengdu to Jiuzhaigou's frozen waterfalls and the snowy Bipenggou valley with hot springs. It has a day-by-day schedule with hanging times and photos of each stop, a photo gallery, an elevation profile of the route, a cost table in yuan and ringgit, a bill splitter for four friends with balances and who-pays-who, a tickable packing list, apps to install and food tips. It looks like a trail guide with deep pine and glacier turquoise colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel guide for a group of friends and their followers
+   IDEA a park ranger's trail card: route profile, timed stops, kit list
+   PICTURE elevation profile of the whole trip, Chengdu basin to two 3,000 m peaks
+   COLOUR deep pine ground up top, glacier turquoise, prayer-flag red accent, white
+   TYPE Archivo 800 display + Inter text
+   LAYOUT title over full-width profile; sticky tab row; days as hanging-time lists; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a17);--ink:light-dark(#10201c,#e8f2ef);--soft:light-dark(#4a5d58,#a9bdb7);--pine:#0e3b34;--ice:light-dark(#0a8f89,#3fd0c6);--icebg:light-dark(#e3f6f4,#12302c);--red:light-dark(#d93b1f,#ff7457);--line:light-dark(#d6e3e0,#24403a);--card:light-dark(#f5faf9,#10241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:14px}
+h3{font-size:20px}
+a{color:var(--ice)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{background:var(--pine);color:#fff;padding-bottom:0}
+.hero h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+.hero p{margin:10px 0 0;color:#cfe7e2;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:15px}
+.facts b{color:#7ff0e4;font-weight:600}
+.fig{position:relative;height:clamp(230px,32vw,330px);margin-top:18px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1200px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--icebg);outline:none}
+.days{display:grid;gap:22px}
+.day{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:16px 18px;background:var(--icebg);border-bottom:1px solid var(--line)}
+.dh small{display:block;color:var(--soft);font-size:14px;margin-bottom:4px}
+.alt{font-family:Archivo,sans-serif;font-weight:800;color:var(--ice);white-space:nowrap;align-self:end}
+.sched{list-style:none;margin:0;padding:6px 18px 14px}
+.sched li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sched li:last-child{border-bottom:0}
+.t{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;white-space:nowrap;width:4.6em}
+.sched p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--icebg);color:var(--ice);white-space:nowrap;margin-left:4px}
+.warn{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.note{margin:0 18px 16px;padding:12px 14px;border-left:4px solid var(--red);background:var(--bg);font-size:15px;border-radius:0 8px 8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.panel ul{margin:8px 0 0;padding-left:20px}
+.panel li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0;font-size:17px}
+.scroll{overflow-x:auto}
+.total{display:flex;flex-wrap:wrap;gap:10px 30px;margin:0 0 16px}
+.total div b{display:block;font-family:Archivo,sans-serif;font-size:clamp(30px,5vw,44px);font-weight:800;color:var(--ice);line-height:1.1}
+.pack{columns:2 260px;column-gap:28px}
+.pk{break-inside:avoid;margin-bottom:18px}
+.pk label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.pk input{width:20px;height:20px;margin-top:2px;accent-color:#0a8f89;flex:none}
+.pk input:checked+span{text-decoration:line-through;color:var(--soft)}
+.btn{font:600 15px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--ice)}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.app{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.app b{font-family:Archivo,sans-serif;font-size:18px}
+.app p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.pf,.gf{margin:10px 0 0}
+.pf img,.gf img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--icebg)}
+.pf{max-width:520px}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--soft);margin-top:5px}
+figcaption a{color:var(--soft)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.gf figcaption span{font-weight:600;color:var(--ink);font-size:15px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.fl{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+#sform input:not([type=checkbox]),#sform select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#sform input:focus-visible,#sform select:focus-visible{outline:3px solid var(--ice)}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.chips input{width:18px;height:18px;accent-color:#0a8f89}
+.btn.pri{margin-top:16px;background:var(--pine);color:#fff;border-color:var(--pine);width:100%}
+.bal{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:10px 0 14px}
+.bal .bar{height:10px;border-radius:5px;background:var(--icebg);position:relative;overflow:hidden}
+.bal .bar i{position:absolute;top:0;bottom:0}
+.bal .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.pos{color:var(--ice)}.neg{color:var(--red)}
+.settle{margin:0 0 14px;padding-left:20px}.settle li{margin:4px 0}
+.del{border:0;background:none;color:var(--red);font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer}
+@media(max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--soft);font-size:14px}
+footer{background:var(--pine);color:#cfe7e2;font-size:14px}
+footer a{color:#7ff0e4}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);text-align:left}.stack td:empty{display:none}table{font-size:14px}th,td{padding:7px 4px}.t{font-size:16px;width:auto}.sched li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){#trail{transition:stroke-dashoffset 2.2s ease-out}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <h1>Chengdu Wild Winter</h1>
+    <p>Four days, two frozen valleys, zero city sightseeing. Hot springs and deep snow in Bipenggou, the "Little Switzerland" Malaysian TikTok loves, then Jiuzhaigou's ice-blue waterfalls. The long drive is done by day 2, and the last day is an easy train ride back. Built for 4 guys flying in from KL.</p>
+    <div class="facts"><span><b>Land</b> Fri 15 Jan, 00:15</span><span><b>Fly home</b> Tue 19 Jan, 01:15</span><span><b>Highest point</b> about 3,800 m</span><span><b>Budget</b> about RM3,000 each with flights</span></div>
+    <div class="fig" id="prof"><svg id="psvg" role="img" aria-label="Elevation profile of the trip: Chengdu 500 m, Gu'ergou 2,600 m, Bipenggou 3,800 m, back to Chengdu, Jiuzhaigou up to 3,060 m, back to Chengdu"></svg></div>
+  </div>
+</header>
+
+<nav><div class="scroll"><a href="#plan">Day by day</a><a href="#photos">Gallery</a><a href="#costs">Costs</a><a href="#split">Split bill</a><a href="#pack">Packing</a><a href="#apps">Apps</a><a href="#food">Halal food</a><a href="#tips">Before you fly</a><a href="#plan-b">More TikTok spots</a></div></nav>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>Day by day</h2>
+  <div class="days" id="days"></div>
+</div></section>
+
+<section class="band" id="photos"><div class="wrap">
+  <h2>What each place looks like</h2>
+  <p class="muted" style="margin-top:0">Photos from Wikimedia Commons under free licences. Tap a credit to see the original. Most are from other seasons; in January expect snow and ice.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="costs" style="background:var(--icebg)"><div class="wrap">
+  <h2>What it costs, per person</h2>
+  <div class="total"><div><b id="totAll"></b>ringgit each, all in with flights</div><div><b id="totM"></b>ringgit on the ground in China</div><div><b id="totC"></b>yuan to spend in China</div></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Item</th><th class="n">¥</th><th class="n">RM</th></tr></thead>
+    <tbody id="cbody"></tbody>
+    <tfoot><tr><td>On the ground in China</td><td class="n" id="totC2"></td><td class="n" id="totM2"></td></tr><tr><td>Return flight KL ⇄ Chengdu, Malaysia Airlines (paid)</td><td class="n">–</td><td class="n">1,304</td></tr><tr><td>Trip total per person</td><td class="n"></td><td class="n" id="totAll2"></td></tr></tfoot>
+  </table></div>
+  <p class="muted">Rooms priced as two twin rooms for four. Ringgit at about RM0.58 to ¥1. Prices are winter 2026 to 2027 rates from official and booking listings; check the exchange rate before you go.</p>
+</div></section>
+
+<section class="band" id="split"><div class="wrap">
+  <h2>Split the bill</h2>
+  <p class="muted" style="margin-top:0" id="smode">Connecting to the shared list…</p>
+  <div class="panel" id="scodebox" hidden style="margin-bottom:18px"><form id="scodeform" class="row2" style="align-items:end"><div><label class="fl" for="scode" style="margin-top:0">Group code</label><input id="scode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="from the WhatsApp group" style="width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></div><button class="btn pri" type="submit" style="margin-top:0">Join</button></form></div>
+  <div class="sgrid">
+    <form class="panel" id="sform" autocomplete="off">
+      <h3>Add an expense</h3>
+      <label class="fl" for="sdesc">What for</label>
+      <input id="sdesc" required maxlength="60" placeholder="Hotpot dinner">
+      <div class="row2">
+        <div><label class="fl" for="samt">Amount</label><input id="samt" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="480"></div>
+        <div><label class="fl" for="scur">Currency</label><select id="scur"><option value="CNY">¥ CNY</option><option value="MYR">RM</option></select></div>
+      </div>
+      <label class="fl" for="sby">Paid by</label>
+      <select id="sby"></select>
+      <div class="fl">Split between</div>
+      <div class="chips" id="samong"></div>
+      <button class="btn pri" type="submit" id="sadd">Add expense</button>
+      <p class="muted" id="serr" role="status"></p>
+    </form>
+    <div class="panel">
+      <h3>Who owes who</h3>
+      <div id="sbal"></div>
+      <ol class="settle" id="ssettle"></ol>
+      <button class="btn" type="button" id="scopy">Copy summary for WhatsApp</button> <button class="btn" type="button" id="schange">Change code</button>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">All expenses</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>What</th><th>Paid by</th><th>Split</th><th class="n">Amount</th><th class="n">RM</th><th></th></tr></thead><tbody id="slist"></tbody></table></div>
+  <p class="muted">Yuan is converted at RM0.58 to ¥1. Balances are in ringgit.</p>
+</div></section>
+
+<section class="band" id="pack"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline"><h2>Packing list</h2><button class="btn" id="reset" type="button">Clear ticks</button></div>
+  <p class="muted" style="margin-top:0">Daytime in Jiuzhaigou is about −8 to 5°C. Bipenggou is about −12 to 2°C. Chengdu is a damp 3 to 10°C. Your ticks are saved on this phone.</p>
+  <div class="pack" id="plist"></div>
+</div></section>
+
+<section class="band" id="apps" style="background:var(--icebg)"><div class="wrap">
+  <h2>Set up before leaving KL</h2>
+  <div class="apps" id="alist"></div>
+</div></section>
+
+<section class="band" id="food"><div class="wrap grid2">
+  <div class="panel"><h3>Finding halal food</h3><ul>
+    <li>Look for the green sign <b>清真</b> (qīngzhēn). It means halal and is common in Sichuan thanks to Hui and Tibetan-Muslim communities.</li>
+    <li>Lanzhou beef noodle shops (兰州牛肉面) are everywhere, including Jiuzhaigou town and Li County. Cheap, fast, hot.</li>
+    <li>Jiuzhaigou town has several Hui-run restaurants serving yak beef, mutton and hand-pulled noodles.</li>
+    <li>In Chengdu, the streets around Huangcheng Mosque (皇城清真寺) have halal hotpot and skewers. Search 清真火锅 in Amap or Dianping.</li>
+    <li>Inside Jiuzhaigou the only food stop is Nuorilang buffet. Pack bread, nuts and chocolate to be safe.</li>
+  </ul></div>
+  <div class="panel"><h3>Altitude and cold</h3><ul>
+    <li>You never sleep above 2,600 m. You touch about 3,800 m for an hour or two on day 2 and about 3,000 m on day 3, so walk slowly up there and turn back if anyone gets a bad headache.</li>
+    <li>Walk slowly at the top, drink water, and skip heavy meals before the climb. Pocket oxygen cans cost ¥15 to 20 in Chengdu pharmacies.</li>
+    <li>Boardwalks in both valleys turn to ice. Clip-on crampons (冰爪) are the single most useful thing you can buy, about ¥20 to 30 at the gate.</li>
+    <li>Phone batteries die fast below zero. Keep phone and power bank in an inside pocket.</li>
+  </ul></div>
+</div></section>
+
+<section class="band" id="tips" style="background:var(--icebg)"><div class="wrap grid2">
+  <div class="panel"><h3>Book these now</h3><ul>
+    <li><b>Jiuzhaigou ticket</b> for Sun 17 Jan on Trip.com with your passport. Real-name only, no tickets at the gate. Opens about 14 days ahead (around 3 Jan).</li>
+    <li><b>Trains</b> on Trip.com or 12306. Tickets open 15 days before (from 2 Jan for the 17 Jan early train). Pick 2nd class.</li>
+    <li><b>Private car</b> for days 1 and 2 (Chengdu → Gu'ergou → Bipenggou → Chengdu) on Trip.com or Klook. Ask for 4WD or snow chains in writing.</li><li><b>Bipenggou ticket</b> for Sat 16 Jan on Trip.com. Winter days sell out, so book early.</li>
+    <li><b>Hotels</b>: night 1 in Chengdu, night 2 in Gu'ergou (古尔沟) with hot springs, night 3 near Chengdu East Station, night 4 in Jiuzhaigou town (漳扎镇).</li>
+  </ul></div>
+  <div class="panel"><h3>Check before you fly</h3><ul>
+    <li>Malaysians have had visa-free entry to China for up to 30 days since July 2025. Confirm the rule is still in force.</li>
+    <li>Check which Chengdu airport is on your ticket. Most KL flights use <b>Tianfu (TFU)</b>, about an hour from the city; Shuangliu (CTU) is 30 minutes.</li>
+    <li>At 00:15 the metro is closed. Didi from Tianfu to the city is about ¥150 to 200 for a 6-seater.</li>
+    <li>Emergency numbers: police 110, ambulance 120, fire 119.</li>
+  </ul></div>
+</div></section>
+
+<section class="band" id="plan-b"><div class="wrap">
+  <h2>Other TikTok favourites</h2>
+  <div class="grid2">
+    <div class="panel"><h3>Xiling Snow Mountain (西岭雪山)</h3>
+      <p>The backup for day 2 if Bipenggou's road shuts. It is 2 to 3 hours from Chengdu, and the ¥198 ticket covers entry, cable car and shuttle. Go to the back-mountain ski area for sledding, beginner ski runs and snow play at 2,200 to 2,400 m. Ski season runs late December to March.</p>
+      <figure class="gf" id="xfig"></figure></div>
+    <div class="panel"><h3>Mount Siguniang (四姑娘山)</h3>
+      <p>Bigger Himalayan-style peaks, but it means sleeping at 3,200 m and crossing the icy Balang pass, where police turn back cars without chains. One road closure could cost you the 01:15 flight, so save it for a longer trip. Dagu Glacier and Hailuogou are skipped for the same reason.</p>
+      <figure class="gf" id="sfig"></figure></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Prices and hours checked December 2026 from Jiuzhaigou's winter tariff (¥80 entry plus ¥80 bus, 16 Nov to 31 Mar), Bipenggou, Xiling and Mount Siguniang winter rates. Things change in mountain parks: check the official WeChat accounts the day before. Sources: <a href="https://www.trip.com/guide/attraction/jiuzhaigou.html">Trip.com Jiuzhaigou</a>, <a href="https://uk.trip.com/guide/transport/how-to-get-to-jiuzhaigou.html">getting to Jiuzhaigou</a>, <a href="https://chinafortravelers.com/guides/bipenggou-valley/">Bipenggou guide</a>, <a href="https://chinatripedia.com/?p=5860">Xiling guide</a>, <a href="https://chinafortravelers.com/guides/mount-siguniang/">Siguniang guide</a>.</div></footer>
+
+<script>
+{
+const days=[
+ {d:"Day 1 · Fri 15 Jan",h:"Land, sleep in, drive to the hot springs",alt:"500 → 2,600 m",items:[
+  ["00:15","Land in Chengdu","Immigration and bags take about an hour. Didi to a hotel in the city (about 1 hour from Tianfu).","¥40 each"],
+  ["02:00","Sleep",""],
+  ["09:30","Private car to Gu'ergou (古尔沟)","Your driver for days 1 and 2. About 3.5 hours on the Dujiangyan–Wenchuan expressway, no high pass. Halal lunch stop on the way.","shared car"],
+  ["14:00","Check in, slow afternoon","A little mountain town at about 2,600 m. Take it easy after the red-eye so your body adjusts to the height.","","bpsnow"],
+  ["17:00","Gu'ergou hot springs (古尔沟温泉)","Outdoor pools on a hillside with snow all around. The TikTok shot: steaming water, white mountains.","¥158"]],
+  note:"Sleeping at 2,600 m tonight is what makes tomorrow's 3,800 m comfortable."},
+ {d:"Day 2 · Sat 16 Jan",h:"Bipenggou in the snow",alt:"2,600 → 3,800 → 500 m",items:[
+  ["07:45","Drive to Bipenggou (毕棚沟)","About 40 minutes. Be at the gate for opening.",""],
+  ["08:30","Shuttle up the valley to Shanghaizi","Entry ¥70 plus shuttle ¥70. Snow-loaded forest, frozen streams and 5,000 m peaks on both sides.","¥170","bplake"],
+  ["09:30","Electric cart to the upper valley","Panyang Lake and the top viewpoints near 3,800 m. Walk slowly, sip water, and turn back if anyone gets a headache.","¥30 to 60","bpmist"],
+  ["11:00","Snow play","Frozen lakes, snowball fights and a small beginner ski slope near the visitor area.","","bpvalley"],
+  ["13:30","Drive back to Chengdu","About 3.5 hours. This is the long drive, and there are two spare days after it.",""],
+  ["18:30","Halal dinner in Chengdu","Streets around Huangcheng Mosque. Sleep near Chengdu East Station for the early train.","","mosque"]],
+  note:"Going down, buses and carts run non-stop to the gate, so take photos on the way up. If snow closes the road, the driver takes you to Xiling Snow Mountain instead (see below)."},
+ {d:"Day 3 · Sun 17 Jan",h:"Jiuzhaigou's frozen waterfalls",alt:"500 → 3,060 m",items:[
+  ["07:00","Early high-speed train to Huanglong Jiuzhai","Chengdu East (成都东) → 黄龙九寨, about 1 h 40 min. Book the earliest train the day sales open.","¥141","station"],
+  ["09:00","Shuttle to the Jiuzhaigou gate","About 2 hours. Drop bags at your hotel in Zhangzha town (漳扎镇) on the way in, or carry a small daypack.","¥28 to 56"],
+  ["11:00","Enter the park, bus straight to Long Lake","Entry closes at 14:00, so go in first, then go to the top. Long Lake at 3,060 m is often frozen like a mirror.","¥160 with bus","longlake"],
+  ["12:30","Pearl Shoal and Nuorilang","Mid-January is peak ice season: the waterfalls turn into walls of blue ice.","peak ice","pearl"],
+  ["14:30","Five Flower Lake","It stays bright blue even in winter. Buses run back down until about 17:00.","","fiveflower"],
+  ["18:30","Hot dinner in town","Hui-run halal restaurants serve yak beef and hand-pulled noodles.",""]],
+  note:"Six hours in the park covers the highlights if you ride the buses between stops. Bring crampons: the boardwalks get icy."},
+ {d:"Day 4 · Mon 18 Jan",h:"Easy train back, pandas, home",alt:"2,000 → 500 m",items:[
+  ["08:00","Shuttle to Huanglong Jiuzhai Station","Leave a 30-minute buffer for snow on the road.","¥28 to 56","snow"],
+  ["10:40","Train to Chengdu East","Arrive about 12:30. That leaves you 12 hours before the flight.","¥141"],
+  ["14:00","Chengdu Panda Base","Giant and red pandas in a bamboo forest park, 30 minutes from the station. Leave bags in station lockers or at a hotel.","¥55"],
+  ["18:00","Last night in Chengdu","Halal hotpot near Huangcheng Mosque, walk Kuanzhai Alley for souvenirs.","","hotpot"],
+  ["21:30","Didi to the airport","Be at Tianfu by 22:30 for the 01:15 flight on 19 Jan. Counters close 60 minutes before.","¥40 each"]],
+  note:"No driving today. If the snow is heavy and the shuttle is slow, there are later trains back through the afternoon."}
+];
+const C='https://commons.wikimedia.org/wiki/File:';
+const ph={station:["Huanglongjiuzhai_Railway_Station,_December_2024,_03.jpg", "Huanglong Jiuzhai Station in December snow", "Underbar dk, CC BY-SA 4.0", 900, 506],
+snow:["The_First_Snow_in_Jiuzhaigou_九寨溝初雪_-_panoramio.jpg", "Jiuzhaigou after the first snow", "lienyuan lee, CC BY 3.0", 900, 631],
+longlake:["冬天的九寨沟长海.jpg", "Long Lake in winter", "陈博洋, CC BY-SA 4.0", 900, 506],
+pearl:["Jiuzhaigou_Sichuan_China_Pearl-Shoals-Waterfalls-01.jpg", "Pearl Shoal waterfall", "CEphoto, Uwe Aranas, CC BY-SA 3.0", 900, 600],
+nuorilang:["Nuorilang_Falls_view.jpg", "Nuorilang Falls", "Travel Coffee Book, CC0", 900, 678],
+fiveflower:["Five_Flower_Lake,_Jiuzhaigou_Valley,_Sichuan_-_panoramio_(2380).jpg", "Five Flower Lake", "pzhui, CC BY 3.0", 900, 675],
+bpsnow:["四川_理县-毕棚沟_林海雪原_-_panoramio.jpg", "Snowy forest, Bipenggou", "Nyx Ning, CC BY-SA 3.0", 900, 675],
+bplake:["四川_理县-毕棚沟_上海子_-_panoramio.jpg", "Shanghaizi stop, Bipenggou", "Nyx Ning, CC BY-SA 3.0", 900, 675],
+bpmist:["China's_mist_mountain_(Unsplash).jpg", "Bipenggou peaks in the mist", "Arnaud Jaegers ajaegers, CC0", 900, 1350],
+bpvalley:["四川_理县-毕棚沟_雪原_-_panoramio.jpg", "Snowfield in Bipenggou", "Nyx Ning, CC BY-SA 3.0", 900, 675],
+hotpot:["Chengdu_Hot_Pot_Yuanyangguo_style_2019.jpg", "Chengdu hotpot", "Breaknet2025, CC BY 4.0", 900, 675],
+alley:["Wide_and_Narrow_Alleys,_Chengdu_(20240905).jpg", "Kuanzhai Alley", "Fumikas Sagisavas, CC0", 900, 405],
+mosque:["青羊_皇城清真寺.jpg", "Huangcheng Mosque", "Liuxingy, CC BY-SA 4.0", 900, 600],
+xiling:["西岭雪山_-_panoramio.jpg", "Xiling Snow Mountain", "landagent, CC BY-SA 3.0", 900, 675],
+siguniang:["Mount_Siguniang_2.jpg", "Mount Siguniang peaks", "Johannes Böckh, CC BY-SA 3.0", 900, 675],
+shuangqiao:["四姑娘山双桥沟.jpg", "Shuangqiao Valley, Siguniang", "Polyphys, CC BY-SA 4.0", 900, 675]};
+const fig=(k,cls)=>`<figure class="${cls}"><img src="img/${k}.jpg" alt="${ph[k][1]}" width="${ph[k][3]}" height="${ph[k][4]}" loading="lazy"><figcaption><span>${ph[k][1]}</span><a href="${C+encodeURIComponent(ph[k][0])}" target="_blank" rel="noopener">${ph[k][2]}</a></figcaption></figure>`;
+const pl_=k=>fig(k,'pf');
+document.getElementById('days').innerHTML=days.map(x=>`<article class="day"><div class="dh"><div><small>${x.d}</small><h3>${x.h}</h3></div><span class="alt">${x.alt}</span></div><ol class="sched">${x.items.map(i=>`<li><span class="t">${i[0]}</span><div><b>${i[1]}</b>${i[3]?` <span class="tag${i[3]==='peak ice'?' warn':''}">${i[3]}</span>`:''}${i[2]?`<p>${i[2]}</p>`:''}${i[4]?pl_(i[4]):''}</div></li>`).join('')}</ol>${x.note?`<p class="note">${x.note}</p>`:''}</article>`).join('');
+
+const gk=['longlake','pearl','nuorilang','fiveflower','snow','station','bpvalley','bpsnow','bplake','bpmist','hotpot','alley','mosque'];document.getElementById('gal').innerHTML=gk.map(k=>fig(k,'gf')).join('');document.getElementById('xfig').outerHTML=fig('xiling','gf');document.getElementById('sfig').outerHTML=fig('siguniang','gf');
+const R=0.58;
+const costs=[["Airport and late-night Didi rides (shared by 4)",80],["Private 7-seater with driver, days 1 and 2 (about ¥2,400 shared by 4)",600],["Gu'ergou hot springs",160],["Bipenggou entry, shuttle and cart",220],["High-speed trains: Chengdu ⇄ Jiuzhaigou, return",282],["Shuttle bus station ⇄ Jiuzhaigou, return",100],["Jiuzhaigou entry + park bus (winter rate)",160],["Chengdu Panda Base",55],["Hotels, 4 nights in twin rooms",550],["Food, 4 days",600],["Crampons, snacks, oxygen can, local taxis",150]];
+const tot=costs.reduce((a,c)=>a+c[1],0);
+const f=n=>n.toLocaleString('en-MY',{maximumFractionDigits:0});
+document.getElementById('cbody').innerHTML=costs.map(c=>`<tr><td>${c[0]}</td><td class="n">${f(c[1])}</td><td class="n">${f(c[1]*R)}</td></tr>`).join('');
+['totC','totC2'].forEach(i=>document.getElementById(i).textContent='¥'+f(tot));
+const gM=Math.round(tot*R/10)*10;['totM','totM2'].forEach(i=>document.getElementById(i).textContent='RM'+f(gM));['totAll','totAll2'].forEach(i=>document.getElementById(i).textContent='RM'+f(gM+1304));
+
+const pack=[["Layers",["Thermal base layer top and bottom, 2 sets","Fleece or wool mid-layer","Down jacket, rated to about −10°C","Windproof, waterproof shell","Warm trousers, not jeans","Spare thermal socks, 4 pairs"]],["Head, hands, feet",["Beanie that covers the ears","Gloves, plus thin liner gloves for phone use","Neck gaiter or buff","Waterproof hiking boots with grip","Heat packs (暖宝宝, buy cheap at any 7-Eleven style shop)"]],["Gear",["Sunglasses for snow glare","Power bank, under 20,000 mAh for flights","Small daypack","Lip balm and moisturiser, the air is very dry","Water bottle","Crampons (buy at the gate if not packed)"]],["Papers and money",["Passport, valid 6+ months","Printed hotel addresses in Chinese","Visa or Mastercard linked to Alipay","Some cash in yuan, about ¥500 each","Travel insurance that covers winter hiking"]]];
+const K='cdw-pack';let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const pl=document.getElementById('plist');
+pl.innerHTML=pack.map((g,gi)=>`<div class="pk"><h3>${g[0]}</h3>${g[1].map((it,ii)=>{const id=`p${gi}-${ii}`;return `<label for="${id}"><input type="checkbox" id="${id}" ${saved[id]?'checked':''}><span>${it}</span></label>`}).join('')}</div>`).join('');
+pl.addEventListener('change',e=>{saved[e.target.id]=e.target.checked;try{localStorage.setItem(K,JSON.stringify(saved))}catch(x){}});
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem(K)}catch(x){}pl.querySelectorAll('input').forEach(i=>i.checked=false)});
+
+const apps=[["Alipay","Pay for everything. Link your Malaysian Visa or Mastercard and verify your passport before you fly. Small purchases have no fee."],["WeChat","Messaging, plus WeChat Pay as a backup and the official mini-programs for Jiuzhaigou and Bipenggou tickets."],["Didi","Ride-hailing in English. Also works inside Alipay without a separate sign-up."],["Trip.com","Book trains, park tickets and hotels with your passport in English."],["Amap (高德地图)","The map that actually works in China. Google Maps is unreliable there."],["eSIM or VPN","A roaming eSIM from your Malaysian telco or Airalo opens Google, WhatsApp and Instagram without a VPN. If you use a VPN, install and test it in KL."],["Translator","Download Chinese offline in Google Translate, or use Baidu Translate's camera mode for menus."]];
+document.getElementById('alist').innerHTML=apps.map(a=>`<div class="app"><b>${a[0]}</b><p>${a[1]}</p></div>`).join('');
+
+const s=document.getElementById('psvg');
+const pts=[["Chengdu",0,500],["Gu'ergou",0.6,2600],["Bipenggou",1.3,3800],["Chengdu",2,500],["Long Lake",2.6,3060],["Jiuzhaigou town",3.1,2000],["Chengdu",4,500]];
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m={l:14,r:14,t:40,b:34};const x=v=>m.l+v/4*(W-m.l-m.r);const y=v=>m.t+(1-(v-0)/4000)*(H-m.t-m.b);
+ let d=`M${x(0)},${y(500)}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const cx=(x(a[1])+x(b[1]))/2;d+=` C${cx},${y(a[2])} ${cx},${y(b[2])} ${x(b[1])},${y(b[2])}`}
+ const area=d+` L${x(4)},${H} L${x(0)},${H} Z`;const small=W<520;
+ const lab=pts.map((p,i)=>{if(small&&(i===1||i===5||i===3))return '';const px=x(p[1]),py=y(p[2]);const anc=i===0?'start':i===pts.length-1?'end':'middle';const hi=p[2]>2500;return `<circle cx="${px}" cy="${py}" r="5" fill="${hi?'#ff7457':'#7ff0e4'}"/><text x="${px}" y="${hi?py-12:py-12}" text-anchor="${anc}" fill="#fff" font-size="14" font-weight="600">${p[0]}${hi?' '+p[2].toLocaleString()+' m':''}</text>`}).join('');
+ const dl=[1,2,3,4].map(i=>`<text x="${x(i-0.5)}" y="${H-10}" text-anchor="middle" fill="#9fd3cb" font-size="13">Day ${i}</text>`).join('');
+ const snow=[2,4].map(i=>{const px=x(pts[i][1]),py=y(pts[i][2]);return `<path d="M${px-26},${py+30} Q${px},${py-2} ${px+26},${py+30} Z" fill="#fff" opacity=".85"/>`}).join('');
+ s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb7ad"/><stop offset="1" stop-color="#0e3b34"/></linearGradient></defs><path d="${area}" fill="url(#g)"/>${snow}<path id="trail" d="${d}" fill="none" stroke="#e8fffb" stroke-width="3" stroke-dasharray="4000" stroke-dashoffset="0"/>${dl}${lab}`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+<script src="config.js"></script>
+<script>
+{
+const P=["Zaini","Zharfan","Anas","Alif"],R=0.58,LK="cdw-split",CK="cdw-code";
+const API=(window.SPLIT_API||"").trim();
+let items=[],mode="local",code="",busy=false;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rm=e=>e.cur==="CNY"?e.amt*R:e.amt;
+const money=n=>"RM"+(Math.round(n*100)/100).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+$("sby").innerHTML=P.map(n=>`<option>${n}</option>`).join("");
+$("samong").innerHTML=P.map((n,i)=>`<label for="sa${i}"><input type="checkbox" id="sa${i}" value="${n}" checked>${n}</label>`).join("");
+function calc(){const net=Object.fromEntries(P.map(n=>[n,0]));for(const e of items){const v=rm(e),ok=(e.among||[]).filter(n=>n in net);if(!(e.by in net)||!ok.length||!(v>0))continue;net[e.by]+=v;ok.forEach(n=>net[n]-=v/ok.length)}return net}
+function settle(net){const d=P.map(n=>({n,v:net[n]})),cr=d.filter(x=>x.v>0.005).sort((a,b)=>b.v-a.v),de=d.filter(x=>x.v<-0.005).sort((a,b)=>a.v-b.v),out=[];let i=0,j=0;while(i<de.length&&j<cr.length){const a=Math.min(-de[i].v,cr[j].v);out.push([de[i].n,cr[j].n,a]);de[i].v+=a;cr[j].v-=a;if(de[i].v>-0.005)i++;if(cr[j].v<0.005)j++}return out}
+function render(){
+ const net=calc(),max=Math.max(1,...P.map(n=>Math.abs(net[n])));
+ $("sbal").innerHTML=`<div class="bal">${P.map(n=>{const v=net[n],w=Math.abs(v)/max*50;return `<b>${n}</b><span class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--ice)`:`right:50%;width:${w}%;background:var(--red)`}"></i></span><span class="v ${v>=0?"pos":"neg"}">${v>=0?"+":"−"}${money(Math.abs(v))}</span>`}).join("")}</div>`;
+ const st=settle(net);
+ $("ssettle").innerHTML=st.length?st.map(x=>`<li><b>${x[0]}</b> pays <b>${x[1]}</b> ${money(x[2])}</li>`).join(""):'<li style="list-style:none;margin-left:-20px" class="muted">All square. Add an expense to start.</li>';
+ const tot=items.reduce((a,e)=>a+rm(e),0);
+ $("slist").innerHTML=items.length?items.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(e=>`<tr><td data-l="What">${esc(e.desc)}</td><td data-l="Paid by">${esc(e.by)}</td><td data-l="Split">${(e.among||[]).length===P.length?"All 4":esc((e.among||[]).join(", "))}</td><td data-l="Amount" class="n">${e.cur==="CNY"?"¥":"RM"}${esc(Number(e.amt).toFixed(2))}</td><td data-l="RM" class="n">${money(rm(e))}</td><td><button class="del" data-id="${esc(e.id)}" type="button">Delete</button></td></tr>`).join("")+`<tr><td data-l="What"><b>Total spent</b></td><td></td><td></td><td></td><td data-l="RM" class="n"><b>${money(tot)}</b></td><td></td></tr>`:'<tr><td colspan="6" class="muted">No expenses yet.</td></tr>';
+}
+function loadLocal(){try{items=JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){items=[]}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}}
+const stamp=()=>new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+async function api(body){
+ const r=body?await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})}):await fetch(API+(API.includes("?")?"&":"?")+"code="+encodeURIComponent(code)+"&t="+Date.now());
+ const d=await r.json();if(d.error)throw new Error(d.error);return d.items||[];
+}
+async function pull(){if(mode!=="shared"||busy)return;try{items=await api();render();$("smode").textContent="Shared list, synced "+stamp()+". Everyone with the group code sees the same expenses."}catch(e){$("smode").textContent=e.message==="bad_code"?"That group code is wrong. Tap Change code below.":"Offline right now. Showing the last list; it will sync when you have signal."}}
+async function connect(c){code=c;mode="shared";$("smode").textContent="Connecting to the shared list…";
+ try{items=await api();try{localStorage.setItem(CK,code)}catch(e){}$("scodebox").hidden=true;render();$("smode").textContent="Shared list, synced "+stamp()+". Everyone with the group code sees the same expenses."}
+ catch(e){mode="local";loadLocal();render();$("scodebox").hidden=false;$("smode").textContent=e.message==="bad_code"?"That group code didn't work. Check it with Zaini.":"Couldn't reach the shared list. Check your signal and try again."}}
+loadLocal();render();
+if(!API){$("smode").textContent="Saved on this phone only. (The shared list isn't set up yet.)"}
+else{let c="";try{c=localStorage.getItem(CK)||""}catch(e){}
+ if(c)connect(c);else{$("scodebox").hidden=false;$("smode").textContent="Enter the group code once to join the shared list."}
+ setInterval(pull,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});}
+$("scodeform").addEventListener("submit",e=>{e.preventDefault();const c=$("scode").value.trim();if(c)connect(c)});
+$("schange").addEventListener("click",()=>{$("scodebox").hidden=false;$("scode").focus()});
+$("sform").addEventListener("submit",async ev=>{ev.preventDefault();$("serr").textContent="";
+ const among=[...$("samong").querySelectorAll("input:checked")].map(i=>i.value),amt=parseFloat($("samt").value),desc=$("sdesc").value.trim();
+ if(!desc||!(amt>0)){$("serr").textContent="Add a description and an amount.";return}
+ if(!among.length){$("serr").textContent="Tick at least one person to split with.";return}
+ const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),desc,amt,cur:$("scur").value,by:$("sby").value,among,ts:Date.now()};
+ if(mode==="shared"){busy=true;$("sadd").disabled=true;$("sadd").textContent="Saving…";try{items=await api({action:"add",item:e});render()}catch(x){$("serr").textContent="Couldn't save. Check your signal and tap Add again; nothing was lost from the form.";busy=false;$("sadd").disabled=false;$("sadd").textContent="Add expense";return}busy=false;$("sadd").disabled=false;$("sadd").textContent="Add expense"}
+ else{items.push(e);saveLocal();render()}
+ $("sdesc").value="";$("samt").value="";$("sdesc").focus();});
+$("slist").addEventListener("click",async ev=>{const b=ev.target.closest(".del");if(!b)return;const id=b.dataset.id;
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Tap to confirm";setTimeout(()=>{b.dataset.c="";b.textContent="Delete"},3000);return}
+ if(mode==="shared"){busy=true;try{items=await api({action:"delete",id});render()}catch(x){$("serr").textContent="Couldn't delete. Try again when you have signal."}busy=false}else{items=items.filter(e=>e.id!==id);saveLocal();render()}});
+$("scopy").addEventListener("click",async()=>{const net=calc(),st=settle(net);const t=["Chengdu trip split (RM)",...P.map(n=>`${n}: ${net[n]>=0?"+":"-"}${money(Math.abs(net[n]))}`),"",...(st.length?st.map(x=>`${x[0]} pays ${x[1]} ${money(x[2])}`):["All square"])].join("\n");
+ try{await navigator.clipboard.writeText(t);$("scopy").textContent="Copied"}catch(e){$("scopy").textContent="Copy blocked, long-press to select"}setTimeout(()=>$("scopy").textContent="Copy summary for WhatsApp",2500)});
+}
+</script>
+</body>
+</html>
