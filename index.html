@@ -162,7 +162,7 @@ footer a{color:#7ff0e4}
       <h3>Who owes who</h3>
       <div id="sbal"></div>
       <ol class="settle" id="ssettle"></ol>
-      <button class="btn" type="button" id="scopy">Copy summary for WhatsApp</button> <button class="btn" type="button" id="schange">Change code</button>
+      <button class="btn" type="button" id="scopy">Copy summary for WhatsApp</button>
     </div>
   </div>
   <h3 style="margin-top:22px">All expenses</h3>
@@ -342,17 +342,16 @@ async function api(body){
  const r=body?await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})}):await fetch(API+(API.includes("?")?"&":"?")+"code="+encodeURIComponent(code)+"&t="+Date.now());
  const d=await r.json();if(d.error)throw new Error(d.error);return d.items||[];
 }
-async function pull(){if(mode!=="shared"||busy)return;try{items=await api();render();$("smode").textContent="Shared list, synced "+stamp()+". Everyone with the group code sees the same expenses."}catch(e){$("smode").textContent=e.message==="bad_code"?"That group code is wrong. Tap Change code below.":"Offline right now. Showing the last list; it will sync when you have signal."}}
+async function pull(){if(mode!=="shared"||busy)return;try{items=await api();render();$("smode").textContent="Shared list, synced "+stamp()+". All four of you see the same expenses."}catch(e){$("smode").textContent=e.message==="bad_code"?"The shared list rejected the request. Tell Zaini.":"Offline right now. Showing the last list; it will sync when you have signal."}}
 async function connect(c){code=c;mode="shared";$("smode").textContent="Connecting to the shared list…";
- try{items=await api();try{localStorage.setItem(CK,code)}catch(e){}$("scodebox").hidden=true;render();$("smode").textContent="Shared list, synced "+stamp()+". Everyone with the group code sees the same expenses."}
- catch(e){mode="local";loadLocal();render();$("scodebox").hidden=false;$("smode").textContent=e.message==="bad_code"?"That group code didn't work. Check it with Zaini.":"Couldn't reach the shared list. Check your signal and try again."}}
+ try{items=await api();try{localStorage.setItem(CK,code)}catch(e){}$("scodebox").hidden=true;render();$("smode").textContent="Shared list, synced "+stamp()+". All four of you see the same expenses."}
+ catch(e){mode="local";loadLocal();render();$("smode").textContent=e.message==="bad_code"?"The shared list rejected the request. Tell Zaini.":"Couldn't reach the shared list. Check your signal and try again."}}
 loadLocal();render();
 if(!API){$("smode").textContent="Saved on this phone only. (The shared list isn't set up yet.)"}
-else{let c="";try{c=localStorage.getItem(CK)||""}catch(e){}
- if(c)connect(c);else{$("scodebox").hidden=false;$("smode").textContent="Enter the group code once to join the shared list."}
+else{connect("chengdu-1925de");
  setInterval(pull,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});}
 $("scodeform").addEventListener("submit",e=>{e.preventDefault();const c=$("scode").value.trim();if(c)connect(c)});
-$("schange").addEventListener("click",()=>{$("scodebox").hidden=false;$("scode").focus()});
+
 $("sform").addEventListener("submit",async ev=>{ev.preventDefault();$("serr").textContent="";
  const among=[...$("samong").querySelectorAll("input:checked")].map(i=>i.value),amt=parseFloat($("samt").value),desc=$("sdesc").value.trim();
  if(!desc||!(amt>0)){$("serr").textContent="Add a description and an amount.";return}
