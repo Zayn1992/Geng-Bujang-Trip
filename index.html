@@ -277,7 +277,7 @@ mosque:["青羊_皇城清真寺.jpg", "Huangcheng Mosque", "Liuxingy, CC BY-SA 4
 xiling:["西岭雪山_-_panoramio.jpg", "Xiling Snow Mountain", "landagent, CC BY-SA 3.0", 900, 675],
 siguniang:["Mount_Siguniang_2.jpg", "Mount Siguniang peaks", "Johannes Böckh, CC BY-SA 3.0", 900, 675],
 shuangqiao:["四姑娘山双桥沟.jpg", "Shuangqiao Valley, Siguniang", "Polyphys, CC BY-SA 4.0", 900, 675]};
-const fig=(k,cls)=>`<figure class="${cls}"><img src="img/${k}.jpg" alt="${ph[k][1]}" width="${ph[k][3]}" height="${ph[k][4]}" loading="lazy"><figcaption><span>${ph[k][1]}</span><a href="${C+encodeURIComponent(ph[k][0])}" target="_blank" rel="noopener">${ph[k][2]}</a></figcaption></figure>`;
+const fig=(k,cls)=>`<figure class="${cls}"><img src="${k}.jpg" alt="${ph[k][1]}" width="${ph[k][3]}" height="${ph[k][4]}" loading="lazy"><figcaption><span>${ph[k][1]}</span><a href="${C+encodeURIComponent(ph[k][0])}" target="_blank" rel="noopener">${ph[k][2]}</a></figcaption></figure>`;
 const pl_=k=>fig(k,'pf');
 document.getElementById('days').innerHTML=days.map(x=>`<article class="day"><div class="dh"><div><small>${x.d}</small><h3>${x.h}</h3></div><span class="alt">${x.alt}</span></div><ol class="sched">${x.items.map(i=>`<li><span class="t">${i[0]}</span><div><b>${i[1]}</b>${i[3]?` <span class="tag${i[3]==='peak ice'?' warn':''}">${i[3]}</span>`:''}${i[2]?`<p>${i[2]}</p>`:''}${i[4]?pl_(i[4]):''}</div></li>`).join('')}</ol>${x.note?`<p class="note">${x.note}</p>`:''}</article>`).join('');
 
