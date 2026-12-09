@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chengdu Wild Winter</title>
 <meta name="description" content="A mobile trip app for a four-day winter nature trip from Chengdu to Jiuzhaigou's frozen waterfalls and the snowy Bipenggou valley with hot springs. It has a day-by-day schedule with hanging times and photos of each stop, a photo gallery, an elevation profile of the route, a cost table in yuan and ringgit, a bill splitter for four friends with balances and who-pays-who, a tickable packing list, apps to install and food tips. It looks like a trail guide with deep pine and glacier turquoise colours.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e3b34">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chengdu Trip">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +105,8 @@ figcaption a{color:var(--soft)}
 .del{border:0;background:none;color:var(--red);font:600 14px Inter,sans-serif;min-height:36px;cursor:pointer}
 @media(max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}}
 .muted{color:var(--soft);font-size:14px}
+.hero{padding-top:calc(clamp(28px,4vw,56px) + env(safe-area-inset-top,0px))}
+nav{padding-top:env(safe-area-inset-top,0px)}
 footer{background:var(--pine);color:#cfe7e2;font-size:14px}
 footer a{color:#7ff0e4}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -107,7 +117,7 @@ footer a{color:#7ff0e4}
 <body>
 <header class="band hero">
   <div class="wrap">
-    <h1>Chengdu Wild Winter</h1>
+    <div style="display:flex;align-items:center;gap:14px"><img src="icons/icon-192.png" alt="" width="56" height="56" style="border-radius:14px;flex:none"><h1>Chengdu Wild Winter</h1></div>
     <p>Four days, two frozen valleys, zero city sightseeing. Hot springs and deep snow in Bipenggou, the "Little Switzerland" Malaysian TikTok loves, then Jiuzhaigou's ice-blue waterfalls. The long drive is done by day 2, and the last day is an easy train ride back. Built for 4 guys flying in from KL.</p>
     <div class="facts"><span><b>Land</b> Fri 15 Jan, 00:15</span><span><b>Fly home</b> Tue 19 Jan, 01:15</span><span><b>Highest point</b> about 3,800 m</span><span><b>Budget</b> about RM3,000 each with flights</span></div>
     <div class="fig" id="prof"><svg id="psvg" role="img" aria-label="Elevation profile of the trip: Chengdu 500 m, Gu'ergou 2,600 m, Bipenggou 3,800 m, back to Chengdu, Jiuzhaigou up to 3,060 m, back to Chengdu"></svg></div>
