@@ -178,6 +178,7 @@ footer a{color:#7ff0e4}
         <div><label class="fl" for="samt">Amount</label><input id="samt" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="480"></div>
         <div><label class="fl" for="scur">Currency</label><select id="scur"><option value="CNY">¥ CNY</option><option value="MYR">RM</option></select></div>
       </div>
+      <div id="raterow"><label class="fl" for="srate">Rate for this expense (RM per ¥1)</label><input id="srate" type="number" min="0.3" max="1" step="0.0001" inputmode="decimal" value="0.58"><p class="muted" id="ratenote" style="margin:4px 0 0"></p></div>
       <label class="fl" for="sby">Paid by</label>
       <select id="sby"></select>
       <div class="fl">Split between</div>
@@ -194,7 +195,7 @@ footer a{color:#7ff0e4}
   </div>
   <h3 style="margin-top:22px">All expenses</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>What</th><th>Paid by</th><th>Split</th><th class="n">Amount</th><th class="n">RM</th><th></th></tr></thead><tbody id="slist"></tbody></table></div>
-  <p class="muted">Yuan is converted at RM0.58 to ¥1. Balances are in ringgit.</p>
+  <p class="muted">Each yuan expense keeps the rate it was added with, so later rate changes don't alter old entries. Balances are in ringgit.</p>
 </div></section>
 
 <section class="band" id="pack"><div class="wrap">
@@ -412,7 +413,8 @@ const API=(window.SPLIT_API||"").trim();
 let items=[],mode="local",code="",busy=false;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rm=e=>e.cur==="CNY"?e.amt*R:e.amt;
+const rt=e=>Number(e.rate)>0.3&&Number(e.rate)<1?Number(e.rate):R;
+const rm=e=>e.cur==="CNY"?e.amt*rt(e):e.amt;
 const money=n=>"RM"+(Math.round(n*100)/100).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 $("sby").innerHTML=P.map(n=>`<option>${n}</option>`).join("");
 $("samong").innerHTML=P.map((n,i)=>`<label for="sa${i}"><input type="checkbox" id="sa${i}" value="${n}" checked>${n}</label>`).join("");
@@ -424,7 +426,7 @@ function render(){
  const st=settle(net);
  $("ssettle").innerHTML=st.length?st.map(x=>`<li><b>${x[0]}</b> pays <b>${x[1]}</b> ${money(x[2])}</li>`).join(""):'<li style="list-style:none;margin-left:-20px" class="muted">All square. Add an expense to start.</li>';
  const tot=items.reduce((a,e)=>a+rm(e),0);
- $("slist").innerHTML=items.length?items.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(e=>`<tr><td data-l="What">${esc(e.desc)}</td><td data-l="Paid by">${esc(e.by)}</td><td data-l="Split">${(e.among||[]).length===P.length?"All 4":esc((e.among||[]).join(", "))}</td><td data-l="Amount" class="n">${e.cur==="CNY"?"¥":"RM"}${esc(Number(e.amt).toFixed(2))}</td><td data-l="RM" class="n">${money(rm(e))}</td><td><button class="del" data-id="${esc(e.id)}" type="button">Delete</button></td></tr>`).join("")+`<tr><td data-l="What"><b>Total spent</b></td><td></td><td></td><td></td><td data-l="RM" class="n"><b>${money(tot)}</b></td><td></td></tr>`:'<tr><td colspan="6" class="muted">No expenses yet.</td></tr>';
+ $("slist").innerHTML=items.length?items.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(e=>`<tr><td data-l="What">${esc(e.desc)}</td><td data-l="Paid by">${esc(e.by)}</td><td data-l="Split">${(e.among||[]).length===P.length?"All 4":esc((e.among||[]).join(", "))}</td><td data-l="Amount" class="n">${e.cur==="CNY"?"¥":"RM"}${esc(Number(e.amt).toFixed(2))}${e.cur==="CNY"?`<br><span class="muted">@ ${esc(rt(e).toFixed(4))}</span>`:""}</td><td data-l="RM" class="n">${money(rm(e))}</td><td><button class="del" data-id="${esc(e.id)}" type="button">Delete</button></td></tr>`).join("")+`<tr><td data-l="What"><b>Total spent</b></td><td></td><td></td><td></td><td data-l="RM" class="n"><b>${money(tot)}</b></td><td></td></tr>`:'<tr><td colspan="6" class="muted">No expenses yet.</td></tr>';
 }
 function loadLocal(){try{items=JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){items=[]}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}}
@@ -437,6 +439,11 @@ async function pull(){if(mode!=="shared"||busy)return;try{items=await api();rend
 async function connect(c){code=c;mode="shared";$("smode").textContent="Connecting to the shared list…";
  try{items=await api();try{localStorage.setItem(CK,code)}catch(e){}$("scodebox").hidden=true;render();$("smode").textContent="Shared list, synced "+stamp()+". All four of you see the same expenses."}
  catch(e){mode="local";loadLocal();render();$("smode").textContent=e.message==="bad_code"?"The shared list rejected the request. Tell Zaini.":"Couldn't reach the shared list. Check your signal and try again."}}
+$("scur").addEventListener("change",()=>{$("raterow").hidden=$("scur").value!=="CNY"});
+try{const lr=parseFloat(localStorage.getItem("cdw-rate"));if(lr>0.3&&lr<1)$("srate").value=lr}catch(x){}
+$("ratenote").textContent="Last rate you used. Change it to match your Wise, bank or money changer rate.";
+fetch("https://open.er-api.com/v6/latest/CNY").then(r=>r.json()).then(d=>{const v=d&&d.rates&&d.rates.MYR;if(v>0.3&&v<1){$("srate").value=v.toFixed(4);const dt=d.time_last_update_utc?new Date(d.time_last_update_utc).toLocaleDateString("en-MY",{day:"numeric",month:"short"}):"today";$("ratenote").textContent="Live market rate ("+dt+"). Edit it if your card or money changer gave a different rate."}}).catch(()=>{});
+
 loadLocal();render();
 if(!API){$("smode").textContent="Saved on this phone only. (The shared list isn't set up yet.)"}
 else{connect("chengdu-1925de");
@@ -448,6 +455,7 @@ $("sform").addEventListener("submit",async ev=>{ev.preventDefault();$("serr").te
  if(!desc||!(amt>0)){$("serr").textContent="Add a description and an amount.";return}
  if(!among.length){$("serr").textContent="Tick at least one person to split with.";return}
  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),desc,amt,cur:$("scur").value,by:$("sby").value,among,ts:Date.now()};
+ if(e.cur==="CNY"){const r=parseFloat($("srate").value);if(!(r>0.3&&r<1)){$("serr").textContent="Check the rate: it should be around 0.55 to 0.65.";return}e.rate=r;try{localStorage.setItem("cdw-rate",String(r))}catch(x){}}
  if(mode==="shared"){busy=true;$("sadd").disabled=true;$("sadd").textContent="Saving…";try{items=await api({action:"add",item:e});render()}catch(x){$("serr").textContent="Couldn't save. Check your signal and tap Add again; nothing was lost from the form.";busy=false;$("sadd").disabled=false;$("sadd").textContent="Add expense";return}busy=false;$("sadd").disabled=false;$("sadd").textContent="Add expense"}
  else{items.push(e);saveLocal();render()}
  $("sdesc").value="";$("samt").value="";$("sdesc").focus();});
